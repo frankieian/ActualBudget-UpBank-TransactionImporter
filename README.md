@@ -1,7 +1,7 @@
 # Up Bank → [Actual Budget](https://github.com/actualbudget/actual-server) Importer
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Docker Pulls](https://img.shields.io/docker/pulls/nodemana/actualbudgetupimporter)](https://hub.docker.com/r/nodemana/actualbudgetupimporter)
+[![Docker Pulls](https://img.shields.io/docker/pulls/fushu/actualbudgetupimporter)](https://hub.docker.com/r/fushu/actualbudgetupimporter)
 [![Open Issues](https://img.shields.io/github/issues/Nodemana/ActualBudget-UpBank-TransactionImporter)](https://github.com/Nodemana/ActualBudget-UpBank-TransactionImporter/issues)
 
 **Automatically sync your Up Bank transactions with Actual Budget** – no manual CSV exports needed!
@@ -13,6 +13,17 @@
 - **Free & Open Source**: No subscriptions, no tracking.
 
 Built for Up Bank users who love Actual Budget but hate manual imports.
+
+## Publishing the Docker Image
+
+The GitHub Actions workflow builds and publishes the image to Docker Hub when changes are pushed to `production` or a `v*` tag is pushed. It can also be started manually from the Actions tab.
+
+To enable publishing, add these secrets to the GitHub Environment named `prod`:
+
+- `DOCKERHUB_USERNAME`: the Docker Hub account that owns `fushu/actualbudgetupimporter`.
+- `DOCKERHUB_TOKEN`: a Docker Hub access token with permission to push images.
+
+Create `fushu/actualbudgetupimporter` in Docker Hub and set its visibility to **Private**. GitHub Actions pushes `latest` for the default branch and commit-SHA or version tags for each run.
 
 ## Roadmap
 
@@ -34,9 +45,13 @@ This tool solves those problems by automating everything. No more spreadsheets!
 ## Quickstart (Docker Recommended)
 
 ### 1. Pull Docker Image
-The docker image is hosted on docker hub: https://hub.docker.com/r/nodemana/actualbudgetupimporter/tags.
+The docker image is hosted on docker hub: https://hub.docker.com/r/fushu/actualbudgetupimporter/tags.
 
-`docker pull nodemana/actualbudgetupimporter:latest`
+Log in to Docker Hub with an account that can access the private repository, then pull the image:
+
+`docker login`
+
+`docker pull fushu/actualbudgetupimporter:latest`
 
 ### 2. Obtain Up Bank API Key:
 - Log in to your Up Bank online banking portal.
@@ -65,12 +80,12 @@ UP_BANK_SYNC_START="your_sync_start_date" # Date & time in rfc-3339 format YYYY-
 ### 5. Run the container to get your accound ID's
 Now we need to run the docker image so that we can extract our account id's.
 
-`docker run --env-file .env nodemana/actualbudgetupimporter:latest`
+`docker run --env-file .env fushu/actualbudgetupimporter:latest`
 
 if you are running actual budget server on your local machine then you will need to pass --network="host"
 So you would run:
 
-`docker run --env-file .env --network="host" nodemana/actualbudgetupimporter:latest`
+`docker run --env-file .env --network="host" fushu/actualbudgetupimporter:latest`
 
 **(This will fail but print your Up/Actual Budget account IDs – copy these)**
 
@@ -100,7 +115,7 @@ _You can either use docker run or compose._
 
   Docker run:
 
-  `docker run -d --env-file .env --network="host" nodemana/actualbudgetupimporter:latest`
+  `docker run -d --env-file .env --network="host" fushu/actualbudgetupimporter:latest`
 
   Docker compose:
 
@@ -110,7 +125,7 @@ _You can either use docker run or compose._
 ```# docker-compose.yml
 services:
   actualbudgetupimporter:
-    image: nodemana/actualbudgetupimporter:latest
+    image: fushu/actualbudgetupimporter:latest
     container_name: actualbudget-up-sync
     env_file: ./.env # Path to your environment variables dotenv file (.env). Default './.env' if your dotenv file is in the same directory as your composefile.
     #environment: # Enable if you're defining any environemnt variables in your compose (rather than via dotenv). Do not enable on its own - if enabled, you must pass one or more variables (i.e. '- TZ=Etc/UTC')
@@ -301,7 +316,7 @@ services:
     restart: always
 
   actualbudgetupimporter:
-    image: nodemana/actualbudgetupimporter:latest
+    image: fushu/actualbudgetupimporter:latest
     container_name: actual-budget-up-sync-ben
     environment:
       - ACTUAL_BUDGET_ID=[actual budget sync Id]
